@@ -1,0 +1,8 @@
+.env
+node_modules/
+output/
+.DS_Store
+assets/images/*.png
+!assets/images/.gitkeep
+!assets/images/README.md
+garden-gpt-image-2/

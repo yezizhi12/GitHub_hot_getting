@@ -1,0 +1,17 @@
+{
+  "name": "github-hot-projects-notion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch:trending": "node scripts/fetch-github-trending.mjs",
+    "images": "node scripts/generate-report-images.mjs",
+    "generate": "node scripts/generate-weekly-report.mjs",
+    "upload:notion": "node scripts/upload-to-notion.mjs",
+    "report": "npm run fetch:trending && npm run generate && npm run upload:notion",
+    "report:with-images": "npm run fetch:trending && npm run images && npm run generate && npm run upload:notion"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

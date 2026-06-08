@@ -1,0 +1,62 @@
+name: GitHub Weekly Report to Notion
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Monday 09:00 Asia/Shanghai = Monday 01:00 UTC
+    - cron: "0 1 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-weekly-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Shanghai
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+      NOTION_VERSION: ${{ secrets.NOTION_VERSION }}
+      NOTION_TITLE_PROPERTY: ${{ secrets.NOTION_TITLE_PROPERTY }}
+      NOTION_STATUS_PROPERTY: ${{ secrets.NOTION_STATUS_PROPERTY }}
+      NOTION_STATUS_VALUE: ${{ secrets.NOTION_STATUS_VALUE }}
+      NOTION_WEEK_PROPERTY: ${{ secrets.NOTION_WEEK_PROPERTY }}
+      NOTION_TOPICS_PROPERTY: ${{ secrets.NOTION_TOPICS_PROPERTY }}
+      NOTION_PROJECT_COUNT_PROPERTY: ${{ secrets.NOTION_PROJECT_COUNT_PROPERTY }}
+      NOTION_SOURCE_PROPERTY: ${{ secrets.NOTION_SOURCE_PROPERTY }}
+      NOTION_AUDIENCE_PROPERTY: ${{ secrets.NOTION_AUDIENCE_PROPERTY }}
+      NOTION_CHANNEL_PROPERTY: ${{ secrets.NOTION_CHANNEL_PROPERTY }}
+      NOTION_COVER_PROPERTY: ${{ secrets.NOTION_COVER_PROPERTY }}
+      NOTION_IMAGE_MODE: none
+      GITHUB_TOKEN: ${{ secrets.REPORT_GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate required secrets
+        run: |
+          test -n "$NOTION_TOKEN"
+          test -n "$NOTION_DATABASE_ID"
+
+      - name: Generate weekly report and upload to Notion
+        run: npm run report
+
+      - name: Upload report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-report-output
+          path: |
+            output/report-data.json
+            output/weekly-report.md
+          if-no-files-found: ignore
